@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Failed - IT Services{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden text-center bg-white">
+            <div class="card-header bg-danger text-white p-4">
+                <i class="bi bi-x-circle-fill display-4 mb-2 d-block"></i>
+                <h4 class="fw-bold mb-0 text-white">Payment Unsuccessful</h4>
+                <p class="text-white-50 mb-0 small">Your transaction could not be processed</p>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <p class="text-muted mb-4">
+                    The payment attempt for subscription to <strong>{{ subscription.service.name }}</strong> (Order ID: <code>{{ subscription.razorpay_order_id }}</code>) did not complete successfully or was cancelled.
+                </p>
+
+                <div class="bg-light p-3 rounded-3 text-start mb-4 border small">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Status:</span>
+                        <span class="badge bg-danger">Failed</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Total Amount:</span>
+                        <span class="fw-bold text-dark">₹{{ subscription.total_amount }}</span>
+                    </div>
+                    {% if subscription.transaction_details %}
+                    <div class="mt-2 pt-2 border-top">
+                        <span class="text-muted d-block">Response Details:</span>
+                        <code class="small">{{ subscription.transaction_details }}</code>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'subscribe' subscription.service.id %}" class="btn btn-primary rounded-pill py-2 fw-semibold">
+                        <i class="bi bi-arrow-repeat me-1"></i> Try Payment Again
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill py-2">
+                        <i class="bi bi-house me-1"></i> Return to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify OTP - IT Services{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card auth-card shadow-lg border-0 overflow-hidden">
+            <div class="auth-header">
+                <div class="brand-icon mx-auto mb-2" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Verify Your Email</h4>
+                <p class="text-white-50 mb-0 small">Enter the 6-digit verification code</p>
+            </div>
+            
+            <div class="card-body p-4 p-md-5 text-center">
+                <div class="mb-4">
+                    <div class="d-inline-flex p-3 rounded-circle bg-primary-subtle text-primary mb-3">
+                        <i class="bi bi-envelope-open fs-2"></i>
+                    </div>
+                    <p class="text-muted mb-1">We sent a verification code to:</p>
+                    <h6 class="fw-bold text-dark">{{ email }}</h6>
+                    <span class="badge bg-light text-secondary border">Valid for 10 minutes</span>
+                </div>
+
+                <form method="post" action="{% url 'verify_otp' %}">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label text-start d-block small text-muted" for="id_otp">Enter 6-Digit OTP Code</label>
+                        {{ form.otp }}
+                        {% if form.otp.errors %}
+                            <div class="text-danger small mt-2">{{ form.otp.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-semibold shadow-sm">
+                            <i class="bi bi-check-circle me-2"></i> Verify & Complete Registration
+                        </button>
+                    </div>
+                </form>
+
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <a href="{% url 'resend_otp' %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Resend OTP
+                    </a>
+                    <a href="{% url 'register' %}" class="btn btn-link text-muted btn-sm text-decoration-none">
+                        Change Email
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

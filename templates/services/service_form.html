@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action_title }} - IT Services{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'service_list' %}">Services</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ action_title }}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-dark text-white p-4">
+                <div class="d-flex align-items-center">
+                    <div class="brand-icon me-3">
+                        <i class="bi bi-box-seam-fill"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-white">{{ action_title }}</h4>
+                        <p class="text-white-50 mb-0 small">Configure service details, pricing terms, GST rate, and visibility</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4 p-md-5 bg-white">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small mb-4">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Service Name -->
+                    <div class="mb-3">
+                        <label class="form-label" for="id_name">
+                            <i class="bi bi-tag-fill me-1 text-primary"></i> Service Name <span class="text-danger">*</span>
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <!-- Package -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="id_package">
+                                <i class="bi bi-layers-fill me-1 text-primary"></i> Service Package <span class="text-danger">*</span>
+                            </label>
+                            {{ form.package }}
+                            {% if form.package.errors %}
+                                <div class="text-danger small mt-1">{{ form.package.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Payment Terms -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="id_payment_terms">
+                                <i class="bi bi-calendar-check me-1 text-primary"></i> Payment Terms <span class="text-danger">*</span>
+                            </label>
+                            {{ form.payment_terms }}
+                            {% if form.payment_terms.errors %}
+                                <div class="text-danger small mt-1">{{ form.payment_terms.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Service Price -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="id_price">
+                                <i class="bi bi-currency-rupee me-1 text-primary"></i> Service Price (INR Net) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.price }}
+                            <div class="form-text small text-muted">Base net price before GST/tax</div>
+                            {% if form.price.errors %}
+                                <div class="text-danger small mt-1">{{ form.price.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Service Tax (GST %) -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="id_tax_percentage">
+                                <i class="bi bi-percent me-1 text-primary"></i> Service Tax (GST %) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.tax_percentage }}
+                            <div class="form-text small text-muted">Applicable GST percentage (e.g. 18.00)</div>
+                            {% if form.tax_percentage.errors %}
+                                <div class="text-danger small mt-1">{{ form.tax_percentage.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Active Checkbox Field as explicitly required in PDF -->
+                    <div class="card bg-light p-3 rounded-3 mb-4 border">
+                        <div class="form-check form-switch d-flex align-items-center">
+                            {{ form.active }}
+                            <label class="form-check-label fw-bold ms-2 mb-0" for="id_active">
+                                Active Service
+                            </label>
+                        </div>
+                        <div class="form-text small text-muted ms-4 mt-1">
+                            <i class="bi bi-info-circle me-1"></i> <strong>Requirement:</strong> If checked, this service is visible on the Home page; if unchecked, it will be hidden from the Home page.
+                        </div>
+                        {% if form.active.errors %}
+                            <div class="text-danger small mt-1 ms-4">{{ form.active.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Service Image -->
+                    <div class="mb-3">
+                        <label class="form-label" for="id_image">
+                            <i class="bi bi-image me-1 text-primary"></i> Service Image
+                        </label>
+                        {{ form.image }}
+                        {% if service and service.image %}
+                        <div class="mt-2 small text-muted">
+                            Current image: <a href="{{ service.image.url }}" target="_blank">{{ service.image.name }}</a>
+                        </div>
+                        {% endif %}
+                        {% if form.image.errors %}
+                            <div class="text-danger small mt-1">{{ form.image.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <label class="form-label" for="id_description">
+                            <i class="bi bi-text-paragraph me-1 text-primary"></i> Description & Inclusions
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Form Buttons -->
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a href="{% if service %}{% url 'service_detail' service.pk %}{% else %}{% url 'home' %}{% endif %}" class="btn btn-outline-secondary rounded-pill px-4">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-semibold shadow-sm">
+                            <i class="bi bi-check-lg me-1"></i> {{ submit_btn_text }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

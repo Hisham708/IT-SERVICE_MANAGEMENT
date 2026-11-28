@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - IT Services{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card auth-card shadow-lg border-0 overflow-hidden">
+            <div class="auth-header">
+                <div class="brand-icon mx-auto mb-2" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                    <i class="bi bi-hdd-network-fill"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Welcome Back</h4>
+                <p class="text-white-50 mb-0 small">Sign in to access your IT Services dashboard</p>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="id_username">
+                            <i class="bi bi-person me-1 text-primary"></i> Username or Email
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label" for="id_password">
+                                <i class="bi bi-lock me-1 text-primary"></i> Password
+                            </label>
+                        </div>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">{{ form.password.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-semibold shadow-sm">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-4 pt-2 border-top">
+                        <p class="text-muted small mb-0">Don't have an account yet? 
+                            <a href="{% url 'register' %}" class="fw-bold text-primary text-decoration-none">
+                                Register with Email OTP
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <span class="badge bg-secondary-subtle text-secondary small py-2 px-3">
+                <i class="bi bi-info-circle me-1"></i> Protected Route: Authentication required to view services
+            </span>
+        </div>
+    </div>
+</div>
+{% endblock %}

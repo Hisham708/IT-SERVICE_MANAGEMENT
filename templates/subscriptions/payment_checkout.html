@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete Payment - Razorpay Gateway{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+            <div class="card-header bg-primary text-white p-4 text-center">
+                <div class="brand-icon mx-auto mb-2" style="background: rgba(255,255,255,0.2);">
+                    <i class="bi bi-wallet2 fs-4"></i>
+                </div>
+                <h4 class="fw-bold mb-1 text-white">Razorpay Secure Checkout</h4>
+                <p class="text-white-50 mb-0 small">Order ID: <code>{{ subscription.razorpay_order_id }}</code></p>
+            </div>
+
+            <div class="card-body p-4 p-md-5 text-center">
+                <div class="mb-4">
+                    <span class="text-muted small text-uppercase fw-bold">Service Subscribed</span>
+                    <h4 class="fw-bold text-dark mt-1">{{ service.name }}</h4>
+                    <span class="badge bg-secondary-subtle text-secondary border">{{ service.package }} Tier ({{ service.payment_terms }})</span>
+                </div>
+
+                <div class="bg-light p-4 rounded-4 mb-4 border">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Net Price:</span>
+                        <span class="fw-semibold">₹{{ subscription.net_price }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">GST Tax ({{ subscription.gst_rate }}%):</span>
+                        <span class="fw-semibold text-danger">+ ₹{{ subscription.gst_amount }}</span>
+                    </div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-dark fs-5">Total Payable:</span>
+                        <span class="fw-bold text-primary fs-3">₹{{ subscription.total_amount }}</span>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-3 mb-4">
+                    <!-- Standard Razorpay Checkout Modal Trigger -->
+                    <button id="rzp-button1" class="btn btn-primary btn-lg rounded-pill fw-bold shadow">
+                        <i class="bi bi-shield-lock-fill me-2"></i> Pay ₹{{ subscription.total_amount }} with Razorpay
+                    </button>
+                </div>
+
+                <div class="text-muted small">
+                    <i class="bi bi-lock-fill text-success me-1"></i> Razorpay Test Mode &bull; Test Key: <code>{{ razorpay_key_id }}</code>
+                </div>
+
+                <!-- Hidden form that posts Razorpay response back to the callback URL -->
+                <form id="razorpay-callback-form" action="{% url 'payment_callback' %}" method="POST" style="display: none;">
+                    {% csrf_token %}
+                    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+                    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id" value="{{ subscription.razorpay_order_id }}">
+                    <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+                </form>
+
+                <!-- Offline/Local Simulated Test Option (in case offline or test simulation desired) -->
+                <div class="mt-4 pt-3 border-top text-start">
+                    <button class="btn btn-link text-decoration-none text-muted small p-0" type="button" data-bs-toggle="collapse" data-bs-target="#testSimulateCollapse">
+                        <i class="bi bi-tools me-1"></i> Testing locally without internet / popup blocker? Click here
+                    </button>
+                    <div class="collapse mt-2" id="testSimulateCollapse">
+                        <div class="card card-body bg-light small border">
+                            <p class="mb-2 text-muted">You can simulate an instant test success callback directly:</p>
+                            <button type="button" onclick="simulateTestSuccess()" class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-lightning-charge-fill me-1"></i> Simulate Successful Razorpay Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Razorpay Checkout Integration Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    var options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": "{{ amount_in_paise }}",
+        "currency": "INR",
+        "name": "IT Services Hub",
+        "description": "Subscription for {{ service.name }} ({{ service.package }})",
+        "image": "https://cdn-icons-png.flaticon.com/512/2099/2099058.png",
+        "order_id": "{{ subscription.razorpay_order_id }}",
+        "handler": function (response){
+            // Razorpay payment success handler
+            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+            // Submit form to Django callback
+            document.getElementById('razorpay-callback-form').submit();
+        },
+        "prefill": {
+            "name": "{{ subscription.billing_name }}",
+            "email": "{{ subscription.billing_email }}",
+            "contact": "{{ subscription.billing_phone }}"
+        },
+        "notes": {
+            "subscription_id": "{{ subscription.id }}",
+            "service_id": "{{ service.id }}"
+        },
+        "theme": {
+            "color": "#2563eb"
+        },
+        "modal": {
+            "ondismiss": function(){
+                console.log('Payment modal dismissed by user');
+            }
+        }
+    };
+
+    var rzp1 = null;
+    try {
+        rzp1 = new Razorpay(options);
+        rzp1.on('payment.failed', function (response){
+            alert("Payment Failed: " + response.error.description);
+            // Optionally submit failure details to callback
+            var form = document.getElementById('razorpay-callback-form');
+            var errInput = document.createElement('input');
+            errInput.type = 'hidden';
+            errInput.name = 'error[code]';
+            errInput.value = response.error.code;
+            form.appendChild(errInput);
+            form.submit();
+        });
+    } catch(err) {
+        console.warn("Razorpay script load error (offline / network):", err);
+    }
+
+    document.getElementById('rzp-button1').onclick = function(e){
+        if (rzp1) {
+            rzp1.open();
+        } else {
+            alert("Razorpay Checkout could not be opened. You can use the local test simulation button below.");
+        }
+        e.preventDefault();
+    };
+
+    function simulateTestSuccess() {
+        var mockPaymentId = 'pay_mock_' + Math.random().toString(36).substring(2, 12);
+        document.getElementById('razorpay_payment_id').value = mockPaymentId;
+        document.getElementById('razorpay_signature').value = 'simulated_test_signature_valid';
+        document.getElementById('razorpay-callback-form').submit();
+    }
+</script>
+{% endblock %}

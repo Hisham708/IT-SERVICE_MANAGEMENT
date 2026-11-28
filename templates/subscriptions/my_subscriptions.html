@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}My Subscriptions - IT Services{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="bi bi-receipt-cutoff text-primary me-2"></i> My Service Subscriptions
+        </h2>
+        <p class="text-muted small mb-0">Overview of all active and past service subscriptions linked to your account</p>
+    </div>
+    <div class="mt-2 mt-md-0">
+        <a href="{% url 'home' %}" class="btn btn-outline-primary rounded-pill px-4">
+            <i class="bi bi-plus-circle me-1"></i> Browse More Services
+        </a>
+    </div>
+</div>
+
+{% if subscriptions %}
+<div class="table-responsive bg-white rounded-4 shadow-sm border mb-4">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Subscription ID</th>
+                <th scope="col">Service Name</th>
+                <th scope="col">Package</th>
+                <th scope="col">Date</th>
+                <th scope="col">Net Price</th>
+                <th scope="col">Total Paid</th>
+                <th scope="col">Razorpay Payment ID</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-end">Invoice</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sub in subscriptions %}
+            <tr>
+                <td class="fw-bold">#{{ sub.id }}</td>
+                <td>
+                    <a href="{% url 'service_detail' sub.service.pk %}" class="fw-bold text-dark text-decoration-none">
+                        {{ sub.service.name }}
+                    </a>
+                </td>
+                <td>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        {{ sub.service.package }}
+                    </span>
+                </td>
+                <td class="text-muted small">{{ sub.created_at|date:"M d, Y" }}</td>
+                <td>₹{{ sub.net_price }}</td>
+                <td class="fw-bold text-primary">₹{{ sub.total_amount }}</td>
+                <td>
+                    <code class="small text-muted">{{ sub.razorpay_payment_id|default:"Pending" }}</code>
+                </td>
+                <td>
+                    {% if sub.payment_status == 'Success' %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            <i class="bi bi-check-circle me-1"></i> Success
+                        </span>
+                    {% elif sub.payment_status == 'Pending' %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                            <i class="bi bi-clock me-1"></i> Pending
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                            <i class="bi bi-x-circle me-1"></i> Failed
+                        </span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    {% if sub.payment_status == 'Success' %}
+                        <a href="{% url 'payment_success' sub.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            <i class="bi bi-receipt me-1"></i> View Receipt
+                        </a>
+                    {% else %}
+                        <a href="{% url 'subscribe' sub.service.id %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                            Retry
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card text-center py-5 shadow-sm border-0 rounded-4 bg-white">
+    <div class="card-body">
+        <i class="bi bi-bag-x text-muted display-4 mb-3 d-block"></i>
+        <h5>No Subscriptions Yet</h5>
+        <p class="text-muted small max-w-md mx-auto mb-4">
+            You have not subscribed to any IT services yet. Explore our active catalog on the Home page and get started today!
+        </p>
+        <a href="{% url 'home' %}" class="btn btn-primary rounded-pill px-4">
+            <i class="bi bi-arrow-right-circle me-1"></i> Browse Services on Home Page
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

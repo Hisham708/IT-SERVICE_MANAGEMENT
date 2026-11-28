@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Subscribe to {{ service.name }} - IT Services{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'service_detail' service.pk %}">{{ service.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Subscription & Checkout</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <!-- Left Column: Service Details & GST Price Summary -->
+    <div class="col-lg-5 order-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 90px;">
+            <div class="d-flex align-items-center mb-3">
+                <div class="brand-icon me-3">
+                    <i class="bi bi-cart-check-fill"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0 text-dark">Order Summary</h5>
+                    <span class="text-muted small">Subscription Plan Details</span>
+                </div>
+            </div>
+
+            <div class="p-3 bg-light rounded-3 mb-3 border">
+                <h5 class="fw-bold text-dark mb-1">{{ service.name }}</h5>
+                <div class="d-flex gap-2 mb-2">
+                    <span class="badge bg-primary">{{ service.package }} Tier</span>
+                    <span class="badge bg-secondary">{{ service.payment_terms }}</span>
+                </div>
+                <p class="text-muted small mb-0">
+                    {{ service.description|default:"Enterprise-grade managed IT solution with standard service SLA."|truncatewords:15 }}
+                </p>
+            </div>
+
+            <!-- Net Price with GST Defined in Service Instance (Exact PDF Requirement) -->
+            <h6 class="fw-bold text-dark mb-2">Pricing & Tax Breakdown</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-3">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted">Net Price (Base)</td>
+                            <td class="text-end fw-semibold">₹{{ service.price }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">
+                                GST Tax Rate
+                                <span class="badge bg-info-subtle text-info-emphasis ms-1">{{ service.tax_percentage }}%</span>
+                            </td>
+                            <td class="text-end text-muted">+ ₹{{ service.gst_amount }}</td>
+                        </tr>
+                        <tr class="border-top border-dark-subtle">
+                            <td class="fw-bold fs-5 text-dark">Total Net Price</td>
+                            <td class="text-end fw-bold fs-4 text-primary">₹{{ service.total_price }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bg-success-subtle border border-success-subtle p-3 rounded-3 text-success small mb-2">
+                <i class="bi bi-shield-lock-fill me-1"></i> <strong>Razorpay Secured:</strong> Encrypted 256-bit payment transaction.
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Billing & Address Form -->
+    <div class="col-lg-7 order-lg-1">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="card-header bg-dark text-white p-4">
+                <h4 class="fw-bold mb-1 text-white">Subscription & Billing Address</h4>
+                <p class="text-white-50 mb-0 small">Please provide the billing address and contact information for your subscription invoice</p>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-person-lines-fill me-2"></i> Contact Information
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label" for="id_billing_name">
+                                    Full Name / Business Name <span class="text-danger">*</span>
+                                </label>
+                                {{ form.billing_name }}
+                                {% if form.billing_name.errors %}
+                                    <div class="text-danger small mt-1">{{ form.billing_name.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="id_billing_email">
+                                    Email Address <span class="text-danger">*</span>
+                                </label>
+                                {{ form.billing_email }}
+                                {% if form.billing_email.errors %}
+                                    <div class="text-danger small mt-1">{{ form.billing_email.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="id_billing_phone">
+                                    Phone Number <span class="text-danger">*</span>
+                                </label>
+                                {{ form.billing_phone }}
+                                {% if form.billing_phone.errors %}
+                                    <div class="text-danger small mt-1">{{ form.billing_phone.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-geo-alt-fill me-2"></i> Billing Address
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="id_billing_address">
+                                    Street Address / Office Location <span class="text-danger">*</span>
+                                </label>
+                                {{ form.billing_address }}
+                                {% if form.billing_address.errors %}
+                                    <div class="text-danger small mt-1">{{ form.billing_address.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label" for="id_city">
+                                    City <span class="text-danger">*</span>
+                                </label>
+                                {{ form.city }}
+                                {% if form.city.errors %}
+                                    <div class="text-danger small mt-1">{{ form.city.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="id_state">
+                                    State <span class="text-danger">*</span>
+                                </label>
+                                {{ form.state }}
+                                {% if form.state.errors %}
+                                    <div class="text-danger small mt-1">{{ form.state.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label" for="id_pincode">
+                                    PIN Code <span class="text-danger">*</span>
+                                </label>
+                                {{ form.pincode }}
+                                {% if form.pincode.errors %}
+                                    <div class="text-danger small mt-1">{{ form.pincode.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subscribe Button (Exact PDF Requirement) -->
+                    <div class="pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Home
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm">
+                            <i class="bi bi-credit-card-2-front me-2"></i> Subscribe & Pay ₹{{ service.total_price }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
